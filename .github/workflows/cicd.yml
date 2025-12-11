@@ -1,0 +1,21 @@
+name: CI-CD
+on: { push: { branches: [ "main" ] } }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    - name: Install Node
+      uses: actions/setup-node@v3
+      with: { node-version: 18 }
+    - name: Install dependencies
+      run: npm install
+    - name: Tests
+      run: npm test
+    - name: Build & Push Docker image
+      run: |
+        echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u ${{ secrets.DOCKER_USER }} --password-stdin
+        docker build -t ${{ secrets.DOCKER_USER }}/transaction-validator:latest .
+        docker push ${{ secrets.DOCKER_USER }}/transaction-validator:latest
+    - name: Deploy
+      run: bash scripts/deploy.sh
